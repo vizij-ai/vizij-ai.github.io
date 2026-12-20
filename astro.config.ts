@@ -42,7 +42,11 @@ export default defineConfig({
     // Tailwind v4 is handled via Vite plugin below
     sitemap(),
     mdx(),
-    robotsTxt(),
+    robotsTxt({
+      // Pull request previews are published under /pr-preview/ on the live
+      // address; they must not be indexed as part of the live site.
+      policy: [{ userAgent: "*", allow: "/", disallow: "/pr-preview/" }],
+    }),
     webmanifest({
       // See: https://github.com/alextim/astro-lib/blob/main/packages/astro-webmanifest/README.md
       /**
