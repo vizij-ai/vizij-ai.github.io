@@ -153,5 +153,15 @@ const navCollections = await buildNavCollections({
 
       initTooltips();
     </script>
+    {/*
+      Behaviour for content blocks in statically-rendered pages: tabs show
+      as a row of tabs while their labels fit, and stay collapsible panels
+      without it. See `block-scripts.ts` in site-core.
+    */}
+    <script>
+      import { initBlockScripts } from "@semio-community/ecosystem-site-core/block-scripts";
+
+      initBlockScripts();
+    </script>
   </body>
 </html>
