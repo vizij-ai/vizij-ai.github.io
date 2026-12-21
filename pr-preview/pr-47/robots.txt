@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /pr-preview/
+Allow: /
+Sitemap: https://vizij.ai/pr-preview/pr-47/sitemap-index.xml
