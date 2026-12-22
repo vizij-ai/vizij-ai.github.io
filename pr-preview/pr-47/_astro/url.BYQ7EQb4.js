@@ -1,0 +1,2 @@
+import{T as e,w as t}from"./dist.D-puSkuL.js";var n=`/pr-preview/pr-47/`;function r(t=``,r=n){return e(t,r)}function i(e,r=n){return t(e,r)}function a(){return r(`/`)}export{i as n,r,a as t};
+//# sourceMappingURL=url.BYQ7EQb4.js.map
