@@ -135,6 +135,13 @@ for (const collectionKey of collectionKeys) {
 
 		mergedData.sites = undefined;
 		mergedData.overrides = undefined;
+		// A person's profile for another site stays in the hub, so its
+		// highlights and tags never reach this site's build.
+		const ownProfile =
+			mergedData.siteProfiles && typeof mergedData.siteProfiles === "object"
+				? mergedData.siteProfiles[siteKey]
+				: undefined;
+		mergedData.siteProfiles = ownProfile ? { [siteKey]: ownProfile } : undefined;
 
 		fs.writeFileSync(targetPath, stringifyFrontmatter(mergedData, body), "utf8");
 		importedFiles.add(fileName);

@@ -1,0 +1,42 @@
+---
+import { LabFixturePage, labFixturePage, labPaths, labTheme } from "@semio-community/ecosystem-site-core/lab";
+import type { LabLook, LabVariant } from "@semio-community/ecosystem-site-core/lab";
+import SiteShell from "@/layouts/SiteShell.astro";
+import { siteTheme } from "@/site.theme";
+
+/*
+ * The layout lab: a sample page that uses every block and section setting
+ * the page model offers, in variants that stress the layouts (long copy,
+ * few items, many items) and looks that stress the theme settings (this
+ * site's own, bands, another site's), so a theme or layout change can be
+ * checked against all of it.
+ *
+ * Its pages are built only when the site has its own base path, which is
+ * how pull request previews are built. A live build has no lab pages, so
+ * they never reach the live site or its sitemap. Their content is also
+ * left out of the preview's search.
+ */
+export function getStaticPaths() {
+  if (import.meta.env.BASE_URL === "/") return [];
+  return labPaths().map(({ slug, variant, look }) => ({ params: { slug }, props: { variant, look } }));
+}
+
+interface Props {
+  variant: LabVariant;
+  look: LabLook;
+}
+
+const { variant, look } = Astro.props;
+const { meta } = labFixturePage(variant);
+---
+
+<SiteShell title={meta.title} description={meta.description} fullWidth theme={labTheme(look, siteTheme)}>
+  <div data-pagefind-ignore="all">
+    <LabFixturePage
+      variant={variant}
+      look={look}
+      siteTheme={siteTheme}
+      baseUrl={import.meta.env.BASE_URL}
+    />
+  </div>
+</SiteShell>
