@@ -30,14 +30,16 @@ Goal:
 ```tsx
 // src/react-pages/home/HomePage.tsx
 import React from "react";
-import type { CollectionEntry } from "astro:content";
+import { countDaysAttributes } from "@semio-community/ecosystem-site-core";
 
 export interface HomePageProps {
   projectCount: number;
-  featuredEventCount: number;
+  upcomingEventCount: number;
+  /** The days each upcoming event counts on, so the page recounts it on the reader's day. */
+  upcomingEventDays?: readonly string[];
 }
 
-export default function HomePage({ projectCount, featuredEventCount }: HomePageProps) {
+export default function HomePage({ projectCount, upcomingEventCount, upcomingEventDays }: HomePageProps) {
   return (
     <div className="space-y-8">
       <section className="text-center">
@@ -47,18 +49,16 @@ export default function HomePage({ projectCount, featuredEventCount }: HomePageP
         </p>
       </section>
 
-      <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <section className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="rounded-lg border p-4 bg-surface/60">
           <div className="text-sm text-color-600">Active Projects</div>
           <div className="text-3xl font-semibold">{projectCount}</div>
         </div>
         <div className="rounded-lg border p-4 bg-surface/60">
           <div className="text-sm text-color-600">Upcoming Events</div>
-          <div className="text-3xl font-semibold">{featuredEventCount}</div>
-        </div>
-        <div className="rounded-lg border p-4 bg-surface/60">
-          <div className="text-sm text-color-600">Community</div>
-          <div className="text-3xl font-semibold">Growing</div>
+          <div className="text-3xl font-semibold" {...countDaysAttributes(upcomingEventDays)}>
+            {upcomingEventCount}
+          </div>
         </div>
       </section>
     </div>
@@ -70,44 +70,24 @@ export default function HomePage({ projectCount, featuredEventCount }: HomePageP
 
 ```astro
 ---
-import BaseHead from "@/components/BaseHead.astro";
 import SiteShell from "@/layouts/SiteShell.astro";
 import HomePage from "@/react-pages/home/HomePage";
-import {
-  getAllHardware,
-  getAllSoftware,
-  getAllResearch,
-  getCurrentEvents,
-  getFeaturedEvents,
-  getUpcomingEvents,
-} from "@/utils/collections";
+import { siteCountValues } from "@/site.counts";
 
-const hardware = await getAllHardware();
-const software = await getAllSoftware();
-const research = await getAllResearch();
-const projectCount = hardware.length + software.length + research.length;
-
-const currentEvents = await getCurrentEvents();
-const upcomingEvents = await getUpcomingEvents();
-const featuredOnly = await getFeaturedEvents();
-const now = new Date();
-const featuredEventCount = [
-  ...currentEvents.filter((c) => !featuredOnly.some((f) => f.id === c.id)),
-  ...upcomingEvents.filter((u) => !featuredOnly.some((f) => f.id === u.id)),
-  ...featuredOnly.filter((f) => f.data.startDate > now),
-].length;
+// Named counts from the site's registry, worked out once per build by the
+// same rules as the lists they summarise. A count that changes with the
+// date carries the days each item counts on.
+const projectCount = siteCountValues["projects.all"];
+const upcomingEvents = siteCountValues["events.upcoming"];
 ---
 
-<html lang="en">
-  <head>
-    <BaseHead title="Home" description="Welcome to Semio Community" />
-  </head>
-  <body class="bg-surface">
-    <SiteShell showBackground>
-      <HomePage projectCount={projectCount} featuredEventCount={featuredEventCount} />
-    </SiteShell>
-  </body>
-</html>
+<SiteShell title="Home" description="Welcome to Semio Community">
+  <HomePage
+    projectCount={projectCount}
+    upcomingEventCount={upcomingEvents.value}
+    upcomingEventDays={upcomingEvents.days}
+  />
+</SiteShell>
 ```
 
 ## Conventions

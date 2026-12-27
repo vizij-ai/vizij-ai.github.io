@@ -3,8 +3,14 @@ import Section from "@/components/sections/Section";
 import { url } from "@/utils/url";
 import {
   CallToActionButton,
+  DAYS_GROUP_ATTRIBUTE,
+  DAYS_LIMIT_ATTRIBUTE,
   FeatureCard,
   LinkCard,
+  dayAttributes,
+  defaultDayAt,
+  limitHolding,
+  parseDayCondition,
 } from "@semio-community/ecosystem-site-core";
 import {
   Book,
@@ -14,15 +20,102 @@ import {
 } from "@solar-icons/react-perf/LineDuotone";
 import React from "react";
 
-export interface HomePageProps {
-  projectCount: number;
-  featuredEventCount: number;
+/**
+ * An event the home page may show, with the days it is upcoming, under
+ * way and still to come, as condition text (see `reader-days`).
+ */
+export interface HomeEvent {
+  id: string;
+  name: string;
+  when?: string;
+  where?: string;
+  upcomingDays: string;
+  underWayDays: string;
+  toComeDays: string;
 }
 
-export default function HomePage({
-  projectCount,
-  featuredEventCount,
-}: HomePageProps) {
+export interface HomePageProps {
+  projectCount: number;
+  /** Events a reader may still see as upcoming, soonest first. */
+  events: HomeEvent[];
+}
+
+/**
+ * The event that is under way, else the next one, on the reader's own day.
+ * Every candidate is in the page; the page script shows the first that is
+ * upcoming for the reader and hides the section when none is.
+ */
+function NextEvent({ events }: { events: HomeEvent[] }) {
+  const at = defaultDayAt();
+  const shown = limitHolding(
+    events.map((event) => parseDayCondition(event.upcomingDays)),
+    1,
+    at,
+  );
+  return (
+    <div
+      {...{ [DAYS_GROUP_ATTRIBUTE]: "" }}
+      hidden={!shown.some(Boolean) || undefined}
+    >
+      <Section
+        id="events"
+        title="Events"
+        subtitle="Workshops and tutorials on Vizij, with the schedule and logistics on each event's page."
+        variant="secondary"
+      >
+        <ul
+          className="mx-auto max-w-4xl list-none p-0"
+          {...{ [DAYS_LIMIT_ATTRIBUTE]: "1" }}
+        >
+          {events.map((event, index) => (
+            <li
+              key={event.id}
+              {...dayAttributes(parseDayCondition(event.upcomingDays), at)}
+              hidden={!shown[index] || undefined}
+            >
+              <div className="bg-special-lighter rounded-lg p-8 border border-special backdrop-blur-lg">
+                <p className="text-xs font-semibold uppercase tracking-wider text-color-500">
+                  <span {...dayAttributes(parseDayCondition(event.underWayDays), at)}>
+                    Happening now
+                  </span>
+                  <span {...dayAttributes(parseDayCondition(event.toComeDays), at)}>
+                    Next event
+                  </span>
+                </p>
+                <h3 className="mt-2 text-xl font-semibold text-accent-base">
+                  {event.name}
+                </h3>
+                {event.when || event.where ? (
+                  <p className="mt-2 text-sm leading-6 text-color-500">
+                    {[event.when, event.where].filter(Boolean).join(" · ")}
+                  </p>
+                ) : null}
+                <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+                  <CallToActionButton
+                    href={url(`/events/${event.id}/`)}
+                    variant="secondary"
+                    className="sm:flex-1"
+                  >
+                    View the event page
+                  </CallToActionButton>
+                  <CallToActionButton
+                    href={url("/events/")}
+                    variant="tertiary"
+                    className="sm:flex-1"
+                  >
+                    All events
+                  </CallToActionButton>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </Section>
+    </div>
+  );
+}
+
+export default function HomePage({ projectCount, events }: HomePageProps) {
   const routeCards = [
     {
       title: "Docs",
@@ -148,30 +241,7 @@ export default function HomePage({
         </div>
       </Section>
 
-      {featuredEventCount > 0 ? (
-        <Section
-          id="events"
-          title="Current event"
-          subtitle="The HRI 2026 workshop and tutorial remains the live event surface, while the site now grows an evergreen docs and tutorial system around it."
-          variant="secondary"
-        >
-          <div className="mx-auto max-w-4xl bg-special-lighter rounded-lg p-8 border border-special backdrop-blur-lg">
-            <p className="text-sm leading-6 text-color-500">
-              If you are attending the HRI 2026 workshop and tutorial, use the
-              event page for schedule, logistics, and event-specific framing,
-              then return to the tutorials hub for the canonical evergreen
-              learning path.
-            </p>
-            <CallToActionButton
-              href={url("/events/hri-2026-tutorial/")}
-              variant="secondary"
-              className="mt-5 w-full"
-            >
-              View the HRI 2026 event page
-            </CallToActionButton>
-          </div>
-        </Section>
-      ) : null}
+      {events.length > 0 ? <NextEvent events={events} /> : null}
     </div>
   );
 }
