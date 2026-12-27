@@ -9,8 +9,8 @@ import {
 	type MenuLink,
 	type NavCollectionKey,
 	type NavCollections,
-	setActiveSiteKey,
-	setActiveSiteOrigin,
+	createSiteContext,
+	setActiveSiteContext,
 } from "@semio-community/ecosystem-site-core";
 
 const guidebookHubs = guidebookHubsData as GuidebookHubMap;
@@ -41,23 +41,26 @@ export const siteConfig: SiteConfig = {
 		ctaVariant: "secondary",
 	},
 	siteKey: "vizij",
+	timeZone: "America/Los_Angeles",
 	homeOrganizationId: "semio-community",
 	suppressOrganizationPage: false,
 };
 
-// Publish this build's site key to the shared card converters so their
-// featured-state checks narrow to THIS site ("featured here") rather
-// than "featured on any site." Runs at module-eval time — before any
-// page renders a card — so the converters always see the right key.
-// See `active-site.ts` in site-core for why a build singleton is used.
-setActiveSiteKey(siteConfig.siteKey);
-
-// Publish the deploy origin too, so shared code can tell a link to this
-// very page from a link to the same path on a sibling site — the three
-// sites share one content hub and the same route shapes, so the origin
-// is the only thing that distinguishes them. Sourced from `astro.config`
-// rather than restated here, so the two cannot drift.
-setActiveSiteOrigin(import.meta.env.SITE);
+// Install this build's site context: the site key narrows featured-state
+// checks to THIS site ("featured here") rather than "featured on any
+// site"; the deploy origin tells a link to this very page from a link to
+// the same path on a sibling site (the sites share one content hub and the
+// same route shapes); and the time zone decides where each content day
+// ends. It runs at module-eval time, before any page renders, so every
+// check in the build sees the same site and instant. The origin comes from
+// `astro.config` rather than being restated here, so the two cannot drift.
+setActiveSiteContext(
+	createSiteContext({
+		siteKey: siteConfig.siteKey,
+		origin: import.meta.env.SITE,
+		timeZone: siteConfig.timeZone,
+	}),
+);
 
 // Re-export the canonical types from site-core so the local
 // `@/site.config` import surface stays unchanged for downstream

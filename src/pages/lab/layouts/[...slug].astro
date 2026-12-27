@@ -2,6 +2,7 @@
 import { LabFixturePage, labFixturePage, labPaths, labTheme } from "@semio-community/ecosystem-site-core/lab";
 import type { LabLook, LabVariant } from "@semio-community/ecosystem-site-core/lab";
 import SiteShell from "@/layouts/SiteShell.astro";
+import { siteConfig } from "@/site.config";
 import { siteTheme } from "@/site.theme";
 
 /*
@@ -37,6 +38,7 @@ const { meta } = labFixturePage(variant);
       look={look}
       siteTheme={siteTheme}
       baseUrl={import.meta.env.BASE_URL}
+      timeZone={siteConfig.timeZone}
     />
   </div>
 </SiteShell>

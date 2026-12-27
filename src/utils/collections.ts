@@ -41,6 +41,9 @@ const loadCollection = <C extends QueryCollection>(collection: C) =>
 	);
 
 export const {
+	countProjects,
+	countUpcomingEvents,
+	getNextDateChange,
 	getAllEvents,
 	getCurrentEvents,
 	getFeaturedEvents,

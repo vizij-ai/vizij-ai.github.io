@@ -7,34 +7,12 @@ import "../assets/fonts/Gilroy.css";
 
 import { siteConfig } from "@/site.config";
 
-import {
-  getCurrentEvents,
-  getFeaturedEvents,
-  getUpcomingEvents,
-  getAllHardware,
-  getAllResearch,
-  getAllSoftware,
-} from "@/utils/collections";
+import { siteCountValues } from "@/site.counts";
 
-// Load data on the server (Astro)
-const allHardware = await getAllHardware();
-const allSoftware = await getAllSoftware();
-const allResearch = await getAllResearch();
-
-const projectCount =
-  allHardware.length + allSoftware.length + allResearch.length;
-
-const now = new Date();
-const currentEvents = await getCurrentEvents();
-const upcomingEvents = await getUpcomingEvents();
-const featuredOnly = await getFeaturedEvents();
-const featuredEventCount = [
-  ...currentEvents.filter((c) => !featuredOnly.some((f) => f.id === c.id)),
-  ...upcomingEvents.filter((u) => !featuredOnly.some((f) => f.id === u.id)),
-  // A featured event counts until it ends: the terms above exclude every
-  // featured event, so one already under way would otherwise drop out.
-  ...featuredOnly.filter((f) => f.data.endDate >= now),
-].length;
+// The figures the home page shows are the site's shared counts, worked out
+// once per build by the same rules as the lists they summarise.
+const projectCount = siteCountValues["projects.all"];
+const featuredEventCount = siteCountValues["events.upcoming"].value;
 
 const pageTitle = siteConfig.title;
 const description = siteConfig.description;
