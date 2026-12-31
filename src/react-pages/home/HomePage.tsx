@@ -73,7 +73,7 @@ function NextEvent({ events }: { events: HomeEvent[] }) {
               {...dayAttributes(parseDayCondition(event.upcomingDays), at)}
               hidden={!shown[index] || undefined}
             >
-              <div className="bg-special-lighter rounded-lg p-8 border border-special backdrop-blur-lg">
+              <div className="bg-special-lighter rounded-lg p-4 sm:p-8 border border-special backdrop-blur-lg">
                 <p className="text-xs font-semibold uppercase tracking-wider text-color-500">
                   <span {...dayAttributes(parseDayCondition(event.underWayDays), at)}>
                     Happening now
@@ -82,7 +82,7 @@ function NextEvent({ events }: { events: HomeEvent[] }) {
                     Next event
                   </span>
                 </p>
-                <h3 className="mt-2 text-xl font-semibold text-accent-base">
+                <h3 className="mt-2 text-xl font-semibold wrap-break-word text-accent-base">
                   {event.name}
                 </h3>
                 {event.when || event.where ? (
