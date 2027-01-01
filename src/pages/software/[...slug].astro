@@ -6,7 +6,11 @@ import { getRelatedSoftware } from "@/utils/collections";
 import { isDraftVisible } from "@/utils/drafts";
 import { loadEntry } from "@/utils/content-loader";
 import { buildFeaturedPropagation } from "@/utils/featured-propagation";
-import { SoftwareDetail, prepareSoftwareDetail } from "@semio-community/ecosystem-site-core";
+import {
+  SoftwareDetail,
+  buildOrgDisplayLookup,
+  prepareSoftwareDetail,
+} from "@semio-community/ecosystem-site-core";
 
 export async function getStaticPaths() {
   const software = await getCollection("software", ({ data }) =>
@@ -20,11 +24,12 @@ export async function getStaticPaths() {
 
 const { entry } = Astro.props;
 
-const [featured, relatedSoftware, allPress, allAwards] = await Promise.all([
+const [featured, relatedSoftware, allPress, allAwards, allOrgs] = await Promise.all([
   buildFeaturedPropagation(),
   getRelatedSoftware(entry, 3),
   getCollection("press", ({ data }) => isDraftVisible(data.draft, data.sites)),
   getCollection("awards", ({ data }) => isDraftVisible(data.draft, data.sites)),
+  getCollection("organizations"),
 ]);
 
 const payload = await prepareSoftwareDetail({
@@ -34,6 +39,8 @@ const payload = await prepareSoftwareDetail({
   related: relatedSoftware,
   allPress,
   allAwards,
+  // Drafts included: one that is credited is named, without a link.
+  orgDisplayLookup: buildOrgDisplayLookup(allOrgs),
 });
 
 const meta = {
