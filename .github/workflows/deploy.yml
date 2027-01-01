@@ -33,14 +33,14 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      # By name, so that this is the branch as it stands once the deploy's turn
-      # comes. Waiting deploys are not let in by age and an old one can be run
-      # again, and the commit that started either could be missing pages
-      # published since, which the deploy would then take down.
+      # Always main as it stands once the deploy's turn comes. Waiting deploys
+      # are not let in by age, an old one can be run again, and a manual one can
+      # be started from another branch. Each of those could be missing pages
+      # that are live, which the deploy would then take down.
       - name: Checkout your repository using git
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref }}
+          ref: refs/heads/main
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
