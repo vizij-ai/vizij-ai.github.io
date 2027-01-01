@@ -23,7 +23,7 @@ import { remarkReadingTime } from "./src/plugins/remark-reading-time";
 // Rehype plugins
 import rehypeExternalLinks from "rehype-external-links";
 import rehypeUnwrapImages from "rehype-unwrap-images";
-import { rehypeBasePathContent } from "@semio-community/ecosystem-site-core";
+import { rehypeBasePathContent, remarkEventTimes } from "@semio-community/ecosystem-site-core";
 
 import {
   transformerMetaHighlight,
@@ -102,6 +102,7 @@ export default defineConfig({
     processor: unified({
       remarkPlugins: [
         remarkGfm,
+        remarkEventTimes,
         remarkReadingTime,
         remarkDirective,
         remarkAdmonitions,
