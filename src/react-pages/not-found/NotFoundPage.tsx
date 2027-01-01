@@ -1,4 +1,5 @@
 import HeroHeader from "@/components/hero/HeroHeader";
+import { homeUrl } from "@/utils/url";
 import { Compass } from "@solar-icons/react-perf/LineDuotone";
 
 export default function NotFoundPage() {
@@ -10,7 +11,7 @@ export default function NotFoundPage() {
 			actions={[
 				{
 					label: "Return Home",
-					href: "/",
+					href: homeUrl(),
 					variant: "primary",
 				},
 			]}
