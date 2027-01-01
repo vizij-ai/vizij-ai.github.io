@@ -58,11 +58,11 @@ Package components pre-wired with common dependencies, used in `Header.tsx` and 
 Astro files (`.astro`) handle SSG data loading. Interactive React components mount as islands with `client:load`:
 ```astro
 ---
-import { getCollection } from "astro:content";
-import HomePage from "@/react-pages/home/HomePage";
-const events = await getCollection("events");
+import EventsSections from "@/components/events/EventsSections";
+import { getAllEvents } from "@/utils/collections";
+const eventsPayload = JSON.stringify(await getAllEvents());
 ---
-<HomePage events={events} client:load />
+<EventsSections eventsPayload={eventsPayload} client:load />
 ```
 
 ### 5. Astro page with MDX body (events detail)
@@ -90,8 +90,16 @@ To add directly, place the MDX file in `src/content/<type>/` matching the schema
 
 For events with MDX body content (like `hri-2026-tutorial.mdx`), the body is rendered automatically by `src/pages/events/[...slug].astro`.
 
-### Add a new page
-For a static informational page:
+### Add or change a page of text and sections
+Pages made of a hero and sections are page data: the home page. Each is one file in `src/page-data/`, holding the page's text, sections, title and sharing image, and a route of two lines.
+1. Edit `src/page-data/<page>.json`, or create one. The sections and blocks it can use are in the README of `ecosystem-site-core`; the build names any mistake with its place in the file.
+2. For a new page, create `src/pages/<page>.astro`, like `src/pages/index.astro`: import the data and pass it to `src/layouts/DataPage.astro`.
+3. Add a menu entry to `menuLinks` in `src/site.config.ts` if it needs nav links.
+
+To see a change without a build, paste the file into the layout playground, `/lab/playground/` on a pull request's preview. It is not on the live site. `/lab/layouts/normal/` beside it shows every block and layout in this site's look.
+
+### Add a page that is code
+For a static page whose layout page data has no section for:
 1. Create `src/pages/my-page.astro`
 2. Import `SiteShell` layout and any needed React components
 3. Add a menu entry to `menuLinks` in `src/site.config.ts` if it needs nav links

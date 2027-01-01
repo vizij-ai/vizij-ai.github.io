@@ -1,0 +1,115 @@
+{
+	"meta": {
+		"title": "Vizij",
+		"description": "Vizij is an Open Source Ecosystem for designing, animating and deploying rendered robot faces.",
+		"ogImage": "/og/home.png"
+	},
+	"hero": {
+		"title": "Vizij is an open ecosystem for *designing*, *animating*, and *deploying* rendered robot faces.",
+		"description": "Vizij brings authoring, runtime control, expressive behavior, and deployment into one shared system.",
+		"actions": [
+			{
+				"href": "/docs/",
+				"label": "Read Docs",
+				"variant": "primary"
+			},
+			{
+				"href": "/tutorials/",
+				"label": "Follow Tutorials",
+				"variant": "secondary"
+			},
+			{
+				"href": "/demos/",
+				"label": "Explore Demos",
+				"variant": "tertiary"
+			}
+		]
+	},
+	"sections": [
+		{
+			"id": "motivation",
+			"title": "Why this matters",
+			"intro": "Expressive robot faces sit at the intersection of HRI research, embodied AI, demos, education, and deployment.",
+			"variant": "secondary",
+			"blocks": [
+				{
+					"kind": "featureCards",
+					"columns": "3",
+					"variant": "secondary",
+					"items": [
+						{
+							"icon": "solar:rocket-line-duotone",
+							"title": "Motivation",
+							"description": "Rendered faces are one of the fastest ways to prototype expressive, controllable robot behavior across research and product contexts."
+						},
+						{
+							"icon": "solar:code-square-line-duotone",
+							"title": "Problem",
+							"description": "Most teams still stitch together custom pipelines for design, rigging, runtime control, animation, and deployment, which makes their work brittle and hard to share."
+						},
+						{
+							"icon": "solar:book-line-duotone",
+							"title": "Solution",
+							"description": "Vizij gives those teams a shared ecosystem so authored assets, controls, expressive behaviors, and deployment patterns can travel together."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "paths",
+			"layout": "cards",
+			"title": "Where to go next",
+			"intro": "Choose the right entrypoint based on whether you need concepts, a guided workflow, or live runtime examples.",
+			"variant": "primary",
+			"marker": "icon",
+			"items": [
+				{
+					"title": "Docs",
+					"text": "Learn the mental models, architecture, and deployment concepts before you start wiring runtime behavior.",
+					"icon": "solar:book-line-duotone",
+					"href": "/docs/",
+					"linkLabel": "Open Docs"
+				},
+				{
+					"title": "Tutorials",
+					"text": "Follow one maintained tutorial spine from Hello Face through authoring, runtime behavior, and deployment.",
+					"icon": "solar:code-square-line-duotone",
+					"href": "/tutorials/",
+					"linkLabel": "Open Tutorials"
+				},
+				{
+					"title": "Demos",
+					"text": "See heavier live runtime experiences and experiments without treating them as the canonical learning path.",
+					"icon": "solar:play-line-duotone",
+					"href": "/demos/",
+					"linkLabel": "Open Demos"
+				}
+			]
+		},
+		{
+			"id": "events",
+			"layout": "events",
+			"title": "Events",
+			"intro": "Workshops and tutorials on Vizij, with the schedule and logistics on each event's page.",
+			"variant": "secondary",
+			"query": {},
+			"when": "upcoming",
+			"limit": 1,
+			"feature": true,
+			"after": [
+				{
+					"kind": "cta",
+					"layout": "row",
+					"buttons": [
+						{
+							"href": "/events/",
+							"label": "All events",
+							"variant": "tertiary"
+						}
+					]
+				}
+			]
+		}
+	]
+}

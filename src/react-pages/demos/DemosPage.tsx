@@ -21,7 +21,7 @@ import {
   getDemoPageById,
   getDemoPageHref,
 } from "@/react-pages/demos/demoPages";
-import ConnectSection from "@/react-pages/home/sections/ConnectSection";
+import ConnectSection from "@/components/sections/ConnectSection";
 import {
   CallToActionButton,
   FeatureCard,
