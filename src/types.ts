@@ -59,6 +59,8 @@ export interface PaginationLink {
 
 export interface SiteMeta {
 	articleDate?: string | undefined;
+	/** The address search engines should list instead of this page's own, as on a redirect. */
+	canonical?: string | undefined;
 	description?: string;
 	ogImage?: string | undefined;
 	title: string;

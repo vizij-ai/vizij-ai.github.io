@@ -1,0 +1,28 @@
+---
+import RedirectPage from "@/components/util/RedirectPage.astro";
+import { movedPages } from "@/data/moved-pages";
+
+/*
+ * A catch-all at the root gives way to every other route, so a page
+ * published later at one of these addresses replaces its redirect.
+ */
+export function getStaticPaths() {
+  return Object.entries(movedPages).map(([moved, to]) => ({
+    params: { moved },
+    props: { to },
+  }));
+}
+
+interface Props {
+  to: string;
+}
+
+const { to } = Astro.props as Props;
+const newHost = to.startsWith("https://") ? new URL(to).host : undefined;
+---
+
+<RedirectPage
+  to={to}
+  title="This page has moved"
+  description={newHost ? `This page is now on ${newHost}. Redirecting you there.` : "Redirecting you to its new address."}
+/>
