@@ -1,0 +1,1 @@
+{"version":3,"file":"SiteShell.astro_astro_type_script_index_1_lang.CGTYFXY9.js","names":["initBlockScripts"],"sources":["../../src/layouts/SiteShell.astro?astro&type=script&index=1&lang.ts"],"sourcesContent":["import { initBlockScripts } from \"@semio-community/ecosystem-site-core/block-scripts\";\ninitBlockScripts();"],"mappings":"A,gDACAA,EAAiB"}
