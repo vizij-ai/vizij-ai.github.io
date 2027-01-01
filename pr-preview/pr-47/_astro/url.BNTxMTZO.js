@@ -1,0 +1,2 @@
+import{ct as e,lt as t}from"./dist.CziqwpQJ.js";var n=`/pr-preview/pr-47/`;function r(e=``,r=n){return t(e,r)}function i(t,r=n){return e(t,r)}function a(){return r(`/`)}export{i as n,r,a as t};
+//# sourceMappingURL=url.BNTxMTZO.js.map
