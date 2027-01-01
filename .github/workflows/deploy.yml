@@ -15,9 +15,8 @@ on:
   schedule:
     - cron: '0 6 * * *'   # daily at 06:00 UTC
 
-# One deploy at a time, in order. Each makes the published branch match its
-# own build, so an older one finishing last would take down the pages a newer
-# one had just added.
+# One deploy at a time. Each makes the published branch match its own build, so
+# two at once could each undo part of the other.
 concurrency:
   group: deploy-gh-pages
 
@@ -34,8 +33,14 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # By name, so that this is the branch as it stands once the deploy's turn
+      # comes. Waiting deploys are not let in by age and an old one can be run
+      # again, and the commit that started either could be missing pages
+      # published since, which the deploy would then take down.
       - name: Checkout your repository using git
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
