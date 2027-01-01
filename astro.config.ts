@@ -11,6 +11,7 @@ import webmanifest from "astro-webmanifest";
 import { defineConfig, envField } from "astro/config";
 import type { PluginOption } from "vite";
 import { movedPages } from "./src/data/moved-pages";
+import { recordPages } from "./src/data/record-pages";
 import { siteConfig } from "./src/site.config";
 
 // Remark plugins
@@ -42,8 +43,12 @@ export default defineConfig({
     react(),
     // Tailwind v4 is handled via Vite plugin below
     sitemap({
-      // Search engines should be offered the new addresses, not the old ones.
-      filter: (page) => !(new URL(page).pathname.replace(/^\/|\/$/g, "") in movedPages),
+      // Search engines should be offered the new addresses, not the old
+      // ones, and the original of a page that several sites have.
+      filter: (page) => {
+        const { pathname } = new URL(page);
+        return !(pathname.replace(/^\/|\/$/g, "") in movedPages || pathname in recordPages.preferred);
+      },
     }),
     mdx(),
     // Every path stays crawlable, pull request previews under /pr-preview/

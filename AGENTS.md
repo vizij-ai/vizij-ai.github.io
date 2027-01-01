@@ -84,6 +84,8 @@ Content is synced from `ecosystem-content-hub`. To add content:
 2. Run the site sync workflow, or copy the file directly to `src/content/<type>/`
 3. Set `visibility` in the frontmatter to include `"vizij-ai"` if needed
 
+The sync also writes `src/content/record-pages.json`: where the pages of records this site leaves out are, and the original of each page here that belongs to another site (`preferredSite` in the hub). The redirects, the canonical addresses and the sitemap read it through `src/data/record-pages.ts`. Don't edit it by hand.
+
 To add directly, place the MDX file in `src/content/<type>/` matching the schema from `@semio-community/ecosystem-content-schema`. Use an existing entry as a reference.
 
 For events with MDX body content (like `hri-2026-tutorial.mdx`), the body is rendered automatically by `src/pages/events/[...slug].astro`.
