@@ -248,7 +248,7 @@ function resolveGuidebookLink(rawTarget, sourceRelativePath, routesBySource, pub
 	}
 
 	if (normalizedTarget.endsWith(".md")) {
-		return `${repoGuidebookUrl}/${normalizedTarget}`;
+		return `${repoGuidebookUrl}/${normalizedTarget}${hash ? `#${hash}` : ""}`;
 	}
 
 	return rawTarget;
