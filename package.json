@@ -49,7 +49,7 @@
 		"@react-three/drei": "^10.7.7",
 		"@react-three/fiber": "^9.5.0",
 		"@semio-community/ecosystem-content-schema": "0.12.0-groundwork.1",
-		"@semio-community/ecosystem-site-core": "0.16.0-layouts.18",
+		"@semio-community/ecosystem-site-core": "0.16.0-layouts.20",
 		"@shikijs/transformers": "^4.4.3",
 		"@solar-icons/react-perf": "^1.0.0",
 		"@tailwindcss/vite": "^4.3.3",
