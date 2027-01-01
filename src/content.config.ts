@@ -34,7 +34,9 @@ const guidebookPages = defineCollection({
 		order: z.number(),
 		redirects: z.array(z.string()).default([]),
 		outcome: z.string().optional(),
-		prerequisites: z.array(z.string()).default([]),
+		prerequisites: z
+			.array(z.union([z.string(), z.object({ text: z.string(), code: z.string() })]))
+			.default([]),
 		successCheck: z.array(z.string()).default([]),
 		headings: z.array(z.object({ depth: z.number(), slug: z.string(), text: z.string() })).default([]),
 		context: z

@@ -24,7 +24,10 @@ outcome: After this page, you should be able to launch the maintained standalone
   is alive, and explain why this counts as a deployment-shaped result rather
   than another local demo.
 prerequisites:
-  - "Use the vizij-web workspace root:"
+  - text: "Use the vizij-web workspace root:"
+    code: |-
+      cd path/to/vizij-web
+      pnpm run dev:vizij-standalone
 successCheck:
   - vizij-standalone launches locally
   - you can load a face into it

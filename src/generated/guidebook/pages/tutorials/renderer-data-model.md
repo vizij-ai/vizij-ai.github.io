@@ -23,7 +23,10 @@ outcome: After this page, you should be able to use the maintained fullscreen
   tutorial to trigger two different kinds of control, explain how their behavior
   differs, and connect each visible interaction to the code that drives it.
 prerequisites:
-  - "Run this from the vizij-web root:"
+  - text: "Run this from the vizij-web root:"
+    code: |-
+      cd path/to/vizij-web
+      pnpm run dev:tutorial-fullscreen-face
 successCheck:
   - holding an expression key visibly fades an expression in and out
   - a viseme key visibly moves the mouth

@@ -24,7 +24,10 @@ outcome: After this page, you should be able to launch the maintained
   just another demo, and identify the code shape you would reuse in your own
   first player.
 prerequisites:
-  - "Use the vizij-web workspace root:"
+  - text: "Use the vizij-web workspace root:"
+    code: |-
+      cd path/to/vizij-web
+      pnpm run dev:demo-vizij-player
 successCheck:
   - demo-vizij-player runs locally
   - you can identify the shell surfaces that expose runtime truth

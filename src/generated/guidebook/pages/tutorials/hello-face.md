@@ -23,8 +23,10 @@ outcome: After this page, you should be able to launch the maintained Hello Face
   app, confirm that the runtime is actually live, trigger visible behavior with
   the keyboard, and point to the small runtime skeleton that makes the app work.
 prerequisites:
-  - "Install dependencies once:"
-  - "Use the vizij-web workspace root:"
+  - text: "Use the vizij-web workspace root:"
+    code: cd path/to/vizij-web
+  - text: "Install dependencies once:"
+    code: pnpm install
 successCheck:
   - tutorial-fullscreen-face runs locally
   - the face renders and reaches a stable ready state
