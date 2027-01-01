@@ -10,6 +10,7 @@ import robotsTxt from "astro-robots-txt";
 import webmanifest from "astro-webmanifest";
 import { defineConfig, envField } from "astro/config";
 import type { PluginOption } from "vite";
+import { movedPages } from "./src/data/moved-pages";
 import { siteConfig } from "./src/site.config";
 
 // Remark plugins
@@ -40,8 +41,14 @@ export default defineConfig({
     icon(),
     react(),
     // Tailwind v4 is handled via Vite plugin below
-    sitemap(),
+    sitemap({
+      // Search engines should be offered the new addresses, not the old ones.
+      filter: (page) => !(new URL(page).pathname.replace(/^\/|\/$/g, "") in movedPages),
+    }),
     mdx(),
+    // Every path stays crawlable, pull request previews under /pr-preview/
+    // included. Preview pages are kept out of search by the noindex tag in
+    // their head, and a crawler blocked here would never fetch it.
     robotsTxt(),
     webmanifest({
       // See: https://github.com/alextim/astro-lib/blob/main/packages/astro-webmanifest/README.md

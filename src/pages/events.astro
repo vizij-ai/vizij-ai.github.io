@@ -50,11 +50,12 @@ const eventsPayload = JSON.stringify(serializeEvents);
   title={meta.title}
   description={meta.description}
   ogImage={ogImage}
+  containerClassName="max-w-6xl"
 >
       <EventsPage>
         {
           serializeEvents.length > 0 && (
-            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-0">
+            <div class="max-w-6xl mx-auto">
               <EventsSections
                 client:load
                 eventsPayload={eventsPayload}

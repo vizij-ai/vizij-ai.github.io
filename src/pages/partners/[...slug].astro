@@ -13,7 +13,7 @@ export async function getStaticPaths() {
   return partners.map((entry) => ({
     params: { slug: entry.id },
     props: {
-      target: `/organizations/${entry.id}`,
+      target: `/organizations/${entry.id}/`,
       name: entry.data.name,
     },
   }));

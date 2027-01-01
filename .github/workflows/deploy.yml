@@ -15,6 +15,11 @@ on:
   schedule:
     - cron: '0 6 * * *'   # daily at 06:00 UTC
 
+# One deploy at a time. Each makes the published branch match its own build, so
+# two at once could each undo part of the other.
+concurrency:
+  group: deploy-gh-pages
+
 permissions:
   contents: write
   pages: write
@@ -28,8 +33,14 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # Always main as it stands once the deploy's turn comes. Waiting deploys
+      # are not let in by age, an old one can be run again, and a manual one can
+      # be started from another branch. Each of those could be missing pages
+      # that are live, which the deploy would then take down.
       - name: Checkout your repository using git
         uses: actions/checkout@v4
+        with:
+          ref: refs/heads/main
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -59,37 +70,52 @@ jobs:
       - name: Build site + search
         run: npm run build
 
+      # The published branch has to match the build, so that a page removed
+      # from the site stops being served. Two things on that branch come from
+      # no build and have to stay: the open pull requests' previews, and the
+      # CNAME file that ties it to the domain. Without `force`, a deploy that
+      # finds the branch has moved on adds itself on top, so a preview
+      # published at the same moment isn't lost.
       - name: Deploy to gh-pages branch (attempt 1)
         id: deploy_attempt_1
         continue-on-error: true
-        uses: peaceiris/actions-gh-pages@v4
+        uses: JamesIves/github-pages-deploy-action@v4
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_branch: gh-pages
-          publish_dir: ./dist
-          keep_files: true
+          branch: gh-pages
+          folder: dist
+          clean: true
+          clean-exclude: |
+            pr-preview/
+            CNAME
+          force: false
 
       - name: Deploy to gh-pages branch (attempt 2)
         id: deploy_attempt_2
         if: steps.deploy_attempt_1.outcome == 'failure'
         continue-on-error: true
-        uses: peaceiris/actions-gh-pages@v4
+        uses: JamesIves/github-pages-deploy-action@v4
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_branch: gh-pages
-          publish_dir: ./dist
-          keep_files: true
+          branch: gh-pages
+          folder: dist
+          clean: true
+          clean-exclude: |
+            pr-preview/
+            CNAME
+          force: false
 
       - name: Deploy to gh-pages branch (attempt 3)
         id: deploy_attempt_3
         if: steps.deploy_attempt_1.outcome == 'failure' && steps.deploy_attempt_2.outcome == 'failure'
         continue-on-error: true
-        uses: peaceiris/actions-gh-pages@v4
+        uses: JamesIves/github-pages-deploy-action@v4
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_branch: gh-pages
-          publish_dir: ./dist
-          keep_files: true
+          branch: gh-pages
+          folder: dist
+          clean: true
+          clean-exclude: |
+            pr-preview/
+            CNAME
+          force: false
 
       - name: Fail if all deploy attempts failed
         if: steps.deploy_attempt_1.outcome == 'failure' && steps.deploy_attempt_2.outcome == 'failure' && steps.deploy_attempt_3.outcome == 'failure'

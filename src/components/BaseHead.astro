@@ -8,16 +8,27 @@ import "@/styles/global.css";
 
 type Props = SiteMeta;
 
-const { articleDate, description, ogImage, title } = Astro.props;
+const { articleDate, canonical, description, ogImage, title } = Astro.props;
+
+// A build with its own base path is a preview served under the live
+// address, so it must not be indexed as the live site.
+const isPreview = import.meta.env.BASE_URL !== "/";
 
 const titleSeparator = "•";
 const siteTitle = `${title} ${titleSeparator} ${siteConfig.title}`;
-const canonicalURL = new URL(Astro.url.pathname, Astro.site);
-const socialImageURL = resolveOgImageUrl(ogImage, Astro.site?.href ?? "/");
+const canonicalURL = new URL(canonical ?? Astro.url.pathname, Astro.site);
+// Search engines list whole pages, so a place within one is left off.
+canonicalURL.hash = "";
+const socialImageURL = resolveOgImageUrl(
+  ogImage,
+  Astro.site?.href ?? "/",
+  "/og/home.png",
+);
 ---
 
 <meta charset="utf-8" />
 <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+{isPreview && <meta content="noindex" name="robots" />}
 <title>{siteTitle}</title>
 
 {/* Icons */}
@@ -73,14 +84,6 @@ const socialImageURL = resolveOgImageUrl(ogImage, Astro.site?.href ?? "/");
 
 {/* Sitemap */}
 <link href={url("sitemap-index.xml")} rel="sitemap" />
-
-{/* RSS auto-discovery */}
-<link
-  href={url("rss.xml")}
-  rel="alternate"
-  title={siteConfig.title}
-  type="application/rss+xml"
-/>
 
 {/* Webmentions */}
 {
