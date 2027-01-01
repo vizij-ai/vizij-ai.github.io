@@ -4,7 +4,6 @@ import { type CollectionEntry, getCollection } from "astro:content";
 import {
 	getAllEvents,
 	getAllHardware,
-	getPartnerOrganizations,
 	getAllPeople,
 	getAllResearch,
 	getAllSoftware,
@@ -19,6 +18,7 @@ import {
 	getCategoryLabel,
 	getHeadlineRole,
 	getStatusLabel,
+	hasOrganizationPage,
 	type ImagePolicy,
 	resolveShareImagePolicy,
 } from "@semio-community/ecosystem-site-core";
@@ -475,7 +475,7 @@ async function mapEvent(
 }
 
 async function mapOrganization(
-	entry: Awaited<ReturnType<typeof getPartnerOrganizations>>[number],
+	entry: CollectionEntry<"organizations">,
 ): Promise<OgImageProps> {
 	const typeLabel = capitalize(entry.data.type) || "Partner";
 	const focusLabel = entry.data.category
@@ -671,9 +671,13 @@ export async function getStaticPaths() {
 		pushPaths("events", entry.id, await mapEvent(entry));
 	}
 
-	const organizationEntries = (await getPartnerOrganizations())
-		.filter(isVisible)
-		.filter((entry) => entry.data.isPartner)
+	// Every organization with a page, past partners included.
+	const organizationEntries = (
+		await getCollection("organizations", ({ data }) =>
+			isDraftVisible(data.draft, data.sites),
+		)
+	)
+		.filter((entry) => hasOrganizationPage(entry, siteConfig))
 		.filter((entry) => !hasCustomOgImage(entry));
 	for (const entry of organizationEntries) {
 		pushPaths("organizations", entry.id, await mapOrganization(entry));

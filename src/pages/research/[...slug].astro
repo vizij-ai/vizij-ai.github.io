@@ -39,7 +39,7 @@ const payload = await prepareResearchDetail({
   allAwards,
 });
 
-const authorsSubtitle = await getFormattedAuthors(entry.data.contributors ?? []);
+const authorsSubtitle = await getFormattedAuthors(entry.data.contributors);
 
 const meta = {
   title: `${entry.data.title} - Research Study`,
@@ -58,7 +58,7 @@ const ogImage = `/og/research/${entry.id}.png`;
     data={payload.data}
     authors={payload.authors}
     authorsSubtitle={authorsSubtitle}
-    organizationLinks={payload.organizationLinks}
+    organizationCredits={payload.organizationCredits}
     relatedHardware={payload.relatedHardware}
     relatedSoftware={payload.relatedSoftware}
     relatedResearch={payload.relatedResearch}
