@@ -64,7 +64,7 @@ function NextEvent({ events }: { events: HomeEvent[] }) {
         variant="secondary"
       >
         <ul
-          className="mx-auto max-w-4xl list-none p-0"
+          className="list-none p-0"
           {...{ [DAYS_LIMIT_ATTRIBUTE]: "1" }}
         >
           {events.map((event, index) => (
@@ -189,7 +189,7 @@ export default function HomePage({ projectCount, events }: HomePageProps) {
         subtitle="Expressive robot faces sit at the intersection of HRI research, embodied AI, demos, education, and deployment."
         variant="secondary"
       >
-        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-5 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
           {[
             {
               title: "Motivation",
@@ -227,7 +227,7 @@ export default function HomePage({ projectCount, events }: HomePageProps) {
         subtitle="Choose the right entrypoint based on whether you need concepts, a guided workflow, or live runtime examples."
         variant="primary"
       >
-        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-5 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
           {routeCards.map((card) => (
             <LinkCard
               key={card.title}

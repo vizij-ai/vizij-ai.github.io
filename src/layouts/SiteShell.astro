@@ -17,11 +17,11 @@ import { isDraftVisible } from "@/utils/drafts";
 import type { SiteMeta } from "@/types";
 
 export interface Props extends SiteMeta {
-  containerClassName?: string;
   /**
-   * For pages built from sections, which set their own widths and run
-   * edge to edge: the shell gives the page no column, and only the footer
-   * keeps one.
+   * For pages with parts that run edge to edge, such as section bands or a
+   * detail page's banner. The page then puts its content in the shared page
+   * column itself (site-core's sections and detail views do), so its width
+   * stays the same as on every other page.
    */
   fullWidth?: boolean;
   /**
@@ -38,7 +38,6 @@ const {
   ogImage,
   articleDate,
   // Layout props
-  containerClassName,
   fullWidth = false,
   theme = siteTheme,
 } = Astro.props as Props;
@@ -76,7 +75,7 @@ const navCollections = await buildNavCollections({
 <!doctype html>
 <html
   {...siteThemeAttributes}
-  class="overflow-x-hidden grid scroll-pt-18 scroll-smooth font-sans text-text text-xl md:text-base antialiased"
+  class="overflow-x-hidden grid grid-cols-1 scroll-pt-18 scroll-smooth font-sans text-text text-xl md:text-base antialiased"
   lang={siteConfig.lang}
 >
   <head>
@@ -119,17 +118,17 @@ const navCollections = await buildNavCollections({
             <main id="main" class="relative grow w-full min-w-0 pt-18" data-pagefind-body>
               <slot />
             </main>
-            <div class="relative m-auto max-w-4xl w-full min-w-0 px-4 md:px-8">
+            <div class="esc-page-column relative">
               <Footer />
             </div>
           </>
         ) : (
-          <div class="relative flex min-h-screen w-full flex-1 m-auto max-w-6xl">
+          <div class="esc-page-column relative flex min-h-screen flex-1">
             <div
               id="container"
-              class={`relative m-auto max-w-4xl grow w-full min-w-0 ${containerClassName || ""}`}
+              class="relative m-auto grow w-full min-w-0"
             >
-              <div class="m-auto grid grid-cols-1 min-h-screen grid-rows-[1fr_auto] px-4 md:px-8 w-full min-w-0 pt-18">
+              <div class="m-auto grid grid-cols-1 min-h-screen grid-rows-[1fr_auto] w-full min-w-0 pt-18">
                 <main id="main" class="relative grow" data-pagefind-body>
                   <slot />
                 </main>

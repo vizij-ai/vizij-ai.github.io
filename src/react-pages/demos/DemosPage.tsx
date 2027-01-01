@@ -109,7 +109,7 @@ function DemoOverviewPage() {
         subtitle="Vizij allows you to animate and control rendered faces in real time."
         variant="secondary"
       >
-        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           {HERO_FACES.map((face, index) => (
             <article key={face.namespace} className={PREVIEW_CARD_CLASS}>
               <div className={PREVIEW_MEDIA_CLASS}>
@@ -158,7 +158,7 @@ function DemoOverviewPage() {
         subtitle="Each demo focuses on one runtime behavior."
         variant="primary"
       >
-        <div className="mx-auto grid max-w-5xl gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {DEMO_PAGES.map((demo) => (
             <LinkCard
               key={demo.id}
@@ -182,7 +182,7 @@ function DemoOverviewPage() {
         subtitle="Runtime and orchestration layers reused in each interactive section."
         variant="default"
       >
-        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-4 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <FeatureCard
             title="Runtime Wrapper"
             description="Each section mounts a dedicated runtime namespace for isolation."
@@ -310,9 +310,7 @@ function DemoRouteFooter({ demo }: { demo: DemoPageMeta }) {
   const { prev, next } = useDemoSiblings(demo);
 
   return (
-    <div className="mx-auto max-w-4xl">
-      <PageNav prev={prev} next={next} />
-    </div>
+    <PageNav prev={prev} next={next} />
   );
 }
 
@@ -332,7 +330,7 @@ function ControlsDemoSection() {
         subtitle="Search and control low-level rig inputs while previewing updates in real time."
         variant="primary"
       >
-        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           {view.hasEntered ? (
             <ShowcaseRuntime
               namespace="controls"
@@ -403,7 +401,7 @@ function ExpressionsDemoSection() {
         subtitle="Trigger pose presets and preview the resulting expression on a live Quori output."
         variant="secondary"
       >
-        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           {view.hasEntered ? (
             <>
               <ShowcaseRuntime
@@ -499,7 +497,7 @@ function GazeDemoSection() {
         subtitle="Drive gaze in real time from pointer input and click-triggered reactions."
         variant="tertiary"
       >
-        <div className="mx-auto max-w-6xl">
+        <div>
           {view.hasEntered ? (
             <ShowcaseRuntime
               namespace="gaze"
@@ -581,7 +579,7 @@ function VoiceDemoSection() {
         subtitle="Run text-to-speech and viseme playback with synchronized facial motion."
         variant="default"
       >
-        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           {view.hasEntered ? (
             <ShowcaseRuntime
               namespace="voice"

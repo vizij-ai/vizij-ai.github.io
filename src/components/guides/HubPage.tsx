@@ -36,7 +36,7 @@ export default function HubPage({ content }: { content: HubPageContent }) {
 						(["primary", "secondary", "tertiary"] as const)[sectionIndex % 3]
 					}
 				>
-					<div className="mx-auto grid max-w-5xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
 						{section.cards.map((card, cardIndex) => {
 							const Icon = ICONS[(sectionIndex + cardIndex) % ICONS.length]!;
 							return (
