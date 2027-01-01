@@ -34,6 +34,7 @@ if (!site) {
 		"src/utils/collections.ts: no site context is installed; site.config must run first",
 	);
 }
+const { now, timeZone } = site;
 
 const loadCollection = <C extends QueryCollection>(collection: C) =>
 	(getCollection as (c: C, filter: (entry: Entries[C]) => boolean) => Promise<Entries[C][]>)(
@@ -87,8 +88,8 @@ export async function getPageRecords() {
 		{ people, organizations, events },
 		{
 			siteKey: siteConfig.siteKey,
-			now: site.now,
-			timeZone: site.timeZone,
+			now,
+			timeZone,
 			homeOrganizationId: siteConfig.homeOrganizationId,
 		},
 	);

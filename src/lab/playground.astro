@@ -15,8 +15,9 @@ const records = await getPageRecords();
 <SiteShell
   title="Layout playground"
   description="Draws page data pasted into it with this site's theme."
-  searchable={false}
   fullWidth
 >
-  <SitePlayground client:only="react" records={records} countValues={siteCountValues} />
+  <div data-pagefind-ignore="all">
+    <SitePlayground client:only="react" records={records} countValues={siteCountValues} />
+  </div>
 </SiteShell>
