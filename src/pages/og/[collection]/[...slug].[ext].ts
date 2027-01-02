@@ -4,7 +4,6 @@ import { type CollectionEntry, getCollection } from "astro:content";
 import {
 	getAllEvents,
 	getAllHardware,
-	getPartnerOrganizations,
 	getAllPeople,
 	getAllResearch,
 	getAllSoftware,
@@ -12,7 +11,6 @@ import {
 import { renderOgImage } from "@/og/renderer";
 import type { OgImageAsset, OgImageProps } from "@/og/types";
 import { isDraftVisible } from "@/utils/drafts";
-import { resolveLogoAsset } from "@/utils/images";
 import { siteConfig } from "@/site.config";
 import { Resvg } from "@resvg/resvg-js";
 import {
@@ -20,6 +18,9 @@ import {
 	getCategoryLabel,
 	getHeadlineRole,
 	getStatusLabel,
+	hasOrganizationPage,
+	type ImagePolicy,
+	resolveShareImagePolicy,
 } from "@semio-community/ecosystem-site-core";
 import {
 	Buildings,
@@ -167,6 +168,12 @@ const resolveContentLogo = (images?: {
 	logoUrl?: string;
 }) => images?.logo ?? images?.logoUrl ?? null;
 
+/** The record's hero, unless its image policy keeps it out of sharing images. */
+const shareHero = (data: {
+	images?: { hero?: ImageMetadata | string };
+	imagePolicy?: Partial<ImagePolicy>;
+}) => resolveShareImagePolicy({ hero: data.images?.hero, policy: data.imagePolicy }).image;
+
 function deriveOriginalFileName(src: string): string | null {
 	const raw = src.split("/").pop();
 	const file = raw?.split("?")[0]?.split("#")[0];
@@ -189,9 +196,13 @@ function deriveOriginalFileName(src: string): string | null {
 	return `${base}.${ext}`;
 }
 
+/**
+ * Loads a record's picture from its file. A hero and a logo can share a file
+ * name, and the build only knows the name, so `folder` says which one it is.
+ */
 async function loadOgImageAsset(
 	meta?: ImageMetadata | string | null,
-	hint?: string,
+	folder?: string,
 ): Promise<OgImageAsset | undefined> {
 	if (!meta) return undefined;
 
@@ -246,8 +257,8 @@ async function loadOgImageAsset(
 			const candidates = assetIndex.get(originalFile);
 			if (candidates?.length && candidates.length > 0) {
 				let candidate = candidates[0];
-				if (hint) {
-					const normalized = `${path.sep}${hint}${path.sep}`;
+				if (folder) {
+					const normalized = `${path.sep}${folder}${path.sep}`;
 					const match = candidates.find((filePath) => filePath.includes(normalized));
 					if (match) candidate = match;
 				}
@@ -335,8 +346,8 @@ async function loadOgImageAsset(
 	const candidates = assetIndex.get(originalFile);
 	if (!candidates?.length) return undefined;
 	let candidate = candidates[0];
-	if (hint) {
-		const normalized = `${path.sep}${hint}${path.sep}`;
+	if (folder) {
+		const normalized = `${path.sep}${folder}${path.sep}`;
 		const match = candidates.find((filePath) => filePath.includes(normalized));
 		if (match) candidate = match;
 	}
@@ -365,7 +376,7 @@ async function mapHardware(
 		badge: isFeaturedOnSite(entry, siteConfig.siteKey) ? "featured" : undefined,
 		badgeIcon: createBadgeIcon(CpuBolt),
 		avatarInitial: entry.data.name?.[0]?.toUpperCase() || "H",
-		heroImage: await loadOgImageAsset(entry.data.images?.hero, "hardware"),
+		heroImage: await loadOgImageAsset(shareHero(entry.data), "heroes"),
 		statusLabel: status,
 		categoryLabel,
 		statusTone: getStatusTone(entry.data.status),
@@ -387,8 +398,8 @@ async function mapSoftware(
 		badge: isFeaturedOnSite(entry, siteConfig.siteKey) ? "featured" : undefined,
 		badgeIcon: createBadgeIcon(CodeSquare),
 		avatarInitial: entry.data.name?.[0]?.toUpperCase() || "S",
-		heroImage: await loadOgImageAsset(entry.data.images?.hero, "software"),
-		logoImage: await loadOgImageAsset(resolveContentLogo(entry.data.images), "software"),
+		heroImage: await loadOgImageAsset(shareHero(entry.data), "heroes"),
+		logoImage: await loadOgImageAsset(resolveContentLogo(entry.data.images), "logos"),
 		statusLabel: status,
 		categoryLabel,
 		statusTone: getStatusTone(entry.data.status),
@@ -405,14 +416,14 @@ async function mapResearch(
 	const typeLabel = entry.data.type
 		? entry.data.type.charAt(0).toUpperCase() + entry.data.type.slice(1)
 		: undefined;
-	const logoImage = await loadOgImageAsset(resolveContentLogo(entry.data.images), "research");
+	const logoImage = await loadOgImageAsset(resolveContentLogo(entry.data.images), "logos");
 	return {
 		eyebrow: entry.data.type || "Research",
 		title: entry.data.title,
 		description: entry.data.description,
 		badgeIcon: createBadgeIcon(TestTube),
 		avatarInitial: "R",
-		heroImage: await loadOgImageAsset(entry.data.images?.hero, "research"),
+		heroImage: await loadOgImageAsset(shareHero(entry.data), "heroes"),
 		logoImage,
 		categoryLabel: [typeLabel, year].filter(Boolean).join(" • ") || undefined,
 	};
@@ -449,8 +460,8 @@ async function mapEvent(
 		badge: isFeaturedOnSite(entry, siteConfig.siteKey) ? "featured" : undefined,
 		badgeIcon: createBadgeIcon(CalendarMark),
 		avatarInitial: "E",
-		heroImage: await loadOgImageAsset(entry.data.images?.hero, "events"),
-		logoImage: await loadOgImageAsset(resolveContentLogo(entry.data.images), "events"),
+		heroImage: await loadOgImageAsset(shareHero(entry.data), "heroes"),
+		logoImage: await loadOgImageAsset(resolveContentLogo(entry.data.images), "logos"),
 		statusLabel,
 		statusTone,
 		categoryLabel: entry.data.type,
@@ -464,7 +475,7 @@ async function mapEvent(
 }
 
 async function mapOrganization(
-	entry: Awaited<ReturnType<typeof getPartnerOrganizations>>[number],
+	entry: CollectionEntry<"organizations">,
 ): Promise<OgImageProps> {
 	const typeLabel = capitalize(entry.data.type) || "Partner";
 	const focusLabel = entry.data.category
@@ -476,10 +487,10 @@ async function mapOrganization(
 		description: entry.data.collaborationSummary || entry.data.description || "",
 		badgeIcon: createBadgeIcon(Buildings),
 		avatarInitial: (entry.data.shortName || entry.data.name || "O").charAt(0).toUpperCase(),
-		heroImage: await loadOgImageAsset(entry.data.images?.hero, "organizations"),
+		heroImage: await loadOgImageAsset(shareHero(entry.data), "heroes"),
 		logoImage:
-			entry.data.images?.hero == null
-				? await loadOgImageAsset(resolveContentLogo(entry.data.images), "organizations")
+			shareHero(entry.data) == null
+				? await loadOgImageAsset(resolveContentLogo(entry.data.images), "logos")
 				: undefined,
 		categoryLabel: focusLabel,
 	};
@@ -502,8 +513,8 @@ async function mapPerson(
 		badge: isFeaturedOnSite(entry, siteConfig.siteKey) ? "featured" : undefined,
 		badgeIcon: createBadgeIcon(User),
 		avatarInitial: entry.data.name?.[0]?.toUpperCase() || "P",
-		heroImage: await loadOgImageAsset(entry.data.images?.hero, "people"),
-		logoImage: await loadOgImageAsset(entry.data.images?.avatar, "people"),
+		heroImage: await loadOgImageAsset(shareHero(entry.data), "heroes"),
+		logoImage: await loadOgImageAsset(entry.data.images?.avatar, "avatars"),
 		categoryLabel: role,
 		logoMode: "cover",
 	};
@@ -552,10 +563,10 @@ async function mapPress(
 		badge: isFeaturedOnSite(entry, siteConfig.siteKey) ? "featured" : undefined,
 		badgeIcon: createBadgeIcon(Document2),
 		avatarInitial: (entry.data.title || "P").charAt(0).toUpperCase(),
-		heroImage: await loadOgImageAsset(entry.data.images?.hero, "press"),
+		heroImage: await loadOgImageAsset(shareHero(entry.data), "heroes"),
 		logoImage: await loadOgImageAsset(
 			resolveContentLogo(entry.data.images),
-			"press",
+			"logos",
 		),
 		categoryLabel: externalSource ?? venue,
 		listItems: [
@@ -582,7 +593,7 @@ async function mapAward(
 		badge: isFeaturedOnSite(entry, siteConfig.siteKey) ? "featured" : undefined,
 		badgeIcon: createBadgeIcon(Document2),
 		avatarInitial: (entry.data.title || "A").charAt(0).toUpperCase(),
-		logoImage: await loadOgImageAsset(entry.data.images?.logo, "awards"),
+		logoImage: await loadOgImageAsset(entry.data.images?.logo, "logos"),
 		categoryLabel: grantor,
 		listItems: [
 			dateLabel ? { icon: "calendar", text: dateLabel } : null,
@@ -660,9 +671,13 @@ export async function getStaticPaths() {
 		pushPaths("events", entry.id, await mapEvent(entry));
 	}
 
-	const organizationEntries = (await getPartnerOrganizations())
-		.filter(isVisible)
-		.filter((entry) => entry.data.isPartner)
+	// Every organization with a page, past partners included.
+	const organizationEntries = (
+		await getCollection("organizations", ({ data }) =>
+			isDraftVisible(data.draft, data.sites),
+		)
+	)
+		.filter((entry) => hasOrganizationPage(entry, siteConfig))
 		.filter((entry) => !hasCustomOgImage(entry));
 	for (const entry of organizationEntries) {
 		pushPaths("organizations", entry.id, await mapOrganization(entry));

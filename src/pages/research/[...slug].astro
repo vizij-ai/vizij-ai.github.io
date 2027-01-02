@@ -8,6 +8,7 @@ import { loadEntry } from "@/utils/content-loader";
 import { buildFeaturedPropagation } from "@/utils/featured-propagation";
 import {
   ResearchDetail,
+  buildOrgDisplayLookup,
   prepareResearchDetail,
 } from "@semio-community/ecosystem-site-core";
 
@@ -23,11 +24,12 @@ export async function getStaticPaths() {
 
 const { entry } = Astro.props as { entry: CollectionEntry<"research"> };
 
-const [featured, relatedResearch, allPress, allAwards] = await Promise.all([
+const [featured, relatedResearch, allPress, allAwards, allOrgs] = await Promise.all([
   buildFeaturedPropagation(),
   getRelatedResearch(entry, 3),
   getCollection("press", ({ data }) => isDraftVisible(data.draft, data.sites)),
   getCollection("awards", ({ data }) => isDraftVisible(data.draft, data.sites)),
+  getCollection("organizations"),
 ]);
 
 const payload = await prepareResearchDetail({
@@ -37,9 +39,11 @@ const payload = await prepareResearchDetail({
   relatedResearch,
   allPress,
   allAwards,
+  // Drafts included: one that is credited is named, without a link.
+  orgDisplayLookup: buildOrgDisplayLookup(allOrgs),
 });
 
-const authorsSubtitle = await getFormattedAuthors(entry.data.contributors ?? []);
+const authorsSubtitle = await getFormattedAuthors(entry.data.contributors);
 
 const meta = {
   title: `${entry.data.title} - Research Study`,
@@ -52,13 +56,13 @@ const ogImage = `/og/research/${entry.id}.png`;
   title={meta.title}
   description={meta.description}
   ogImage={ogImage}
-  containerClassName="max-w-5xl"
+  fullWidth
 >
   <ResearchDetail
     data={payload.data}
     authors={payload.authors}
     authorsSubtitle={authorsSubtitle}
-    organizationLinks={payload.organizationLinks}
+    organizationCredits={payload.organizationCredits}
     relatedHardware={payload.relatedHardware}
     relatedSoftware={payload.relatedSoftware}
     relatedResearch={payload.relatedResearch}

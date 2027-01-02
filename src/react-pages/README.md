@@ -1,6 +1,8 @@
 # React Pages
 
-This directory contains React “page” components that represent the main UI for each route. Each Astro route (`src/pages/**/*.astro`) should be a thin wrapper that loads data on the server and renders a single React page component from this folder inside the shared `BaseLayout`.
+This directory contains React “page” components for the routes that are code. A page of text and sections is page data instead (`src/page-data/`, drawn by `src/layouts/DataPage.astro`); use a React page for what page data has no section for, such as lists a reader filters.
+
+Each Astro route (`src/pages/**/*.astro`) should be a thin wrapper that loads data on the server and renders a single React page component from this folder inside the shared `BaseLayout`.
 
 Goal:
 - Standardize on React for page-level UI.
@@ -24,91 +26,6 @@ Goal:
    - Pure server-rendered React by default (no client hydration).
    - Receives its data via props (typed).
    - Uses shared React UI components from `src/components`.
-
-### Example: React page component (HomePage)
-
-```tsx
-// src/react-pages/home/HomePage.tsx
-import React from "react";
-import type { CollectionEntry } from "astro:content";
-
-export interface HomePageProps {
-  projectCount: number;
-  featuredEventCount: number;
-}
-
-export default function HomePage({ projectCount, featuredEventCount }: HomePageProps) {
-  return (
-    <div className="space-y-8">
-      <section className="text-center">
-        <h1 className="text-4xl font-light">Reproducible Robot Science</h1>
-        <p className="text-color-600 dark:text-color-400 mt-3">
-          Explore active projects and upcoming events.
-        </p>
-      </section>
-
-      <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="rounded-lg border p-4 bg-surface/60">
-          <div className="text-sm text-color-600">Active Projects</div>
-          <div className="text-3xl font-semibold">{projectCount}</div>
-        </div>
-        <div className="rounded-lg border p-4 bg-surface/60">
-          <div className="text-sm text-color-600">Upcoming Events</div>
-          <div className="text-3xl font-semibold">{featuredEventCount}</div>
-        </div>
-        <div className="rounded-lg border p-4 bg-surface/60">
-          <div className="text-sm text-color-600">Community</div>
-          <div className="text-3xl font-semibold">Growing</div>
-        </div>
-      </section>
-    </div>
-  );
-}
-```
-
-### Example: Astro route wrapper
-
-```astro
----
-import BaseHead from "@/components/BaseHead.astro";
-import SiteShell from "@/layouts/SiteShell.astro";
-import HomePage from "@/react-pages/home/HomePage";
-import {
-  getAllHardware,
-  getAllSoftware,
-  getAllResearch,
-  getCurrentEvents,
-  getFeaturedEvents,
-  getUpcomingEvents,
-} from "@/utils/collections";
-
-const hardware = await getAllHardware();
-const software = await getAllSoftware();
-const research = await getAllResearch();
-const projectCount = hardware.length + software.length + research.length;
-
-const currentEvents = await getCurrentEvents();
-const upcomingEvents = await getUpcomingEvents();
-const featuredOnly = await getFeaturedEvents();
-const now = new Date();
-const featuredEventCount = [
-  ...currentEvents.filter((c) => !featuredOnly.some((f) => f.id === c.id)),
-  ...upcomingEvents.filter((u) => !featuredOnly.some((f) => f.id === u.id)),
-  ...featuredOnly.filter((f) => f.data.startDate > now),
-].length;
----
-
-<html lang="en">
-  <head>
-    <BaseHead title="Home" description="Welcome to Semio Community" />
-  </head>
-  <body class="bg-surface">
-    <SiteShell showBackground>
-      <HomePage projectCount={projectCount} featuredEventCount={featuredEventCount} />
-    </SiteShell>
-  </body>
-</html>
-```
 
 ## Conventions
 

@@ -3,6 +3,7 @@ import { getCollection } from "astro:content";
 import SiteShell from "@/layouts/SiteShell.astro";
 import MDXContent from "@/components/mdx/MDXContent.astro";
 import { getAllEvents } from "@/utils/collections";
+import { siteConfig } from "@/site.config";
 import { isDraftVisible } from "@/utils/drafts";
 import { buildFeaturedPropagation } from "@/utils/featured-propagation";
 import {
@@ -41,12 +42,13 @@ const ogImage = `/og/events/${entry.id}.png`;
   title={meta.title}
   description={meta.description}
   ogImage={ogImage}
-  containerClassName="max-w-5xl"
+  fullWidth
 >
   <EventDetail
     data={payload.data}
     relatedEvents={payload.relatedEvents as RelatedItem[]}
     baseUrl={import.meta.env.BASE_URL}
+    timeZone={siteConfig.timeZone}
   >
     {payload.shouldRenderBody && <MDXContent entry={entry} />}
   </EventDetail>

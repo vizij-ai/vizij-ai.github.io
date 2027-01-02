@@ -4,16 +4,17 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  # Daily rebuild so temporal `featuring` windows (press/award items
-  # with `fromDate` / `toDate` on their `featuring` object) flip on
-  # and off without an editorial push. Featured propagation to
-  # related entities is resolved at build time; without a recurring
-  # build, a window opening or closing between edits wouldn't take
-  # effect until the next content change. GitHub Actions disables
-  # schedules in repos with no commits for 60 days — the editorial
-  # cadence comfortably keeps this active.
+  # Daily rebuild just after midnight in the site's time zone
+  # (America/Los_Angeles: 08:20 UTC is 00:20 in winter, 01:20 in
+  # summer), so what changes with the date alone shows without an edit:
+  # an event moving from upcoming to past, a featured window opening or
+  # closing (with the featured state it passes to related entries), a
+  # count of upcoming events. Each build also publishes the soonest such
+  # change as `nextChangeAt` in content-version.json, so a scheduler can
+  # rebuild the site at that moment. GitHub Actions disables schedules in
+  # repos with no commits for 60 days.
   schedule:
-    - cron: '0 6 * * *'   # daily at 06:00 UTC
+    - cron: '20 8 * * *'   # daily at 08:20 UTC, after midnight in Los Angeles
 
 # One deploy at a time. Each makes the published branch match its own build, so
 # two at once could each undo part of the other.

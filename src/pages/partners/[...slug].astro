@@ -1,16 +1,18 @@
 ---
 import { getCollection } from "astro:content";
 import RedirectPage from "@/components/util/RedirectPage.astro";
+import { siteConfig } from "@/site.config";
 import { isDraftVisible } from "@/utils/drafts";
+import { hasOrganizationPage } from "@semio-community/ecosystem-site-core";
 
 export async function getStaticPaths() {
   const organizations = await getCollection("organizations", ({ data }) => {
     return isDraftVisible(data.draft, data.sites);
   });
 
-  const partners = organizations.filter((entry) => entry.data.isPartner);
+  const withPage = organizations.filter((entry) => hasOrganizationPage(entry, siteConfig));
 
-  return partners.map((entry) => ({
+  return withPage.map((entry) => ({
     params: { slug: entry.id },
     props: {
       target: `/organizations/${entry.id}/`,

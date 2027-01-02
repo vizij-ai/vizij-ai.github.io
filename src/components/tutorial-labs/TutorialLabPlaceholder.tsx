@@ -26,7 +26,7 @@ export function TutorialLabPlaceholder({
 }) {
   return (
     <Section id={id} title={title} subtitle={subtitle} variant="primary">
-      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 lg:grid-cols-[0.85fr_1.15fr]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[0.85fr_1.15fr]">
         <div className="space-y-5">
           <div className="rounded-2xl border border-accent-base/20 bg-surface-lighter/50 p-6">
             <div className="flex items-center gap-3 text-accent-two">

@@ -1,0 +1,23 @@
+---
+import SitePlayground from "@/lab/SitePlayground";
+import SiteShell from "@/layouts/SiteShell.astro";
+import { siteCountValues } from "@/site.counts";
+import { getPageRecords } from "@/utils/collections";
+
+/*
+ * The layout playground: paste page data and see the page. It is not in
+ * `src/pages`, since a live build must not have it: `astro.config.ts` adds
+ * its route to preview builds only.
+ */
+const records = await getPageRecords();
+---
+
+<SiteShell
+  title="Layout playground"
+  description="Draws page data pasted into it with this site's theme."
+  fullWidth
+>
+  <div data-pagefind-ignore="all">
+    <SitePlayground client:only="react" records={records} countValues={siteCountValues} />
+  </div>
+</SiteShell>

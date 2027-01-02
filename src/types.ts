@@ -21,6 +21,12 @@ export interface SiteConfig {
 	};
 	/** Identifies this site within the ecosystem (matches the sync script siteKey). */
 	siteKey: "semio-community" | "quori" | "vizij";
+	/**
+	 * The IANA time zone the site works in. Content dates are calendar
+	 * days, and each ends at midnight here: an event is upcoming, and a
+	 * featured window open, through the end of its last day in this zone.
+	 */
+	timeZone: string;
 	/** ID of the organization this site represents. Used to pick the headline role on person bios and to reorder a person's affiliations so the home-org entry comes first. */
 	homeOrganizationId?: string;
 	/** When true, `/organizations/<homeOrganizationId>` is excluded from this site and affiliation rows pointing at the home org link to `/` instead. */

@@ -1,12 +1,13 @@
 // site.config installs the site context read below. Importing it here
 // guarantees it has run first, whatever order a page imports modules in.
-import "@/site.config";
+import { siteConfig } from "@/site.config";
 import { type CollectionEntry, getCollection } from "astro:content";
 import {
 	createCollectionQueries,
 	getActiveSiteContext,
 	type QueryCollection,
 } from "@semio-community/ecosystem-site-core";
+import { toContentPageRecords } from "@semio-community/ecosystem-site-core/content-page-data";
 import { loadEntry } from "@/utils/content-loader";
 import { isDraftVisible } from "@/utils/drafts";
 
@@ -33,6 +34,7 @@ if (!site) {
 		"src/utils/collections.ts: no site context is installed; site.config must run first",
 	);
 }
+const { now, timeZone } = site;
 
 const loadCollection = <C extends QueryCollection>(collection: C) =>
 	(getCollection as (c: C, filter: (entry: Entries[C]) => boolean) => Promise<Entries[C][]>)(
@@ -41,6 +43,9 @@ const loadCollection = <C extends QueryCollection>(collection: C) =>
 	);
 
 export const {
+	countProjects,
+	countUpcomingEvents,
+	getNextDateChange,
 	getAllEvents,
 	getCurrentEvents,
 	getFeaturedEvents,
@@ -65,4 +70,27 @@ export const {
 	// star: an entry featured through an active press item or award
 	// ranks with the featured entries and counts as a featured event.
 	featuredRanking: "propagated",
+	homeOrganizationId: siteConfig.homeOrganizationId,
 });
+
+/**
+ * The records a content page may show: its people, organizations and
+ * events layouts list them by id or by query, and a schedule names its
+ * event.
+ */
+export async function getPageRecords() {
+	const [people, organizations, events] = await Promise.all([
+		loadCollection("people"),
+		loadCollection("organizations"),
+		loadCollection("events"),
+	]);
+	return toContentPageRecords(
+		{ people, organizations, events },
+		{
+			siteKey: siteConfig.siteKey,
+			now,
+			timeZone,
+			homeOrganizationId: siteConfig.homeOrganizationId,
+		},
+	);
+}

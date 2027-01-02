@@ -17,6 +17,7 @@ import { buildFeaturedPropagation } from "@/utils/featured-propagation";
 import {
   OrganizationDetail,
   filterHomeOrganization,
+  hasOrganizationPage,
   prepareOrganizationDetail,
 } from "@semio-community/ecosystem-site-core";
 
@@ -24,8 +25,8 @@ export async function getStaticPaths() {
   const organizations = await getCollection("organizations", ({ data }) =>
     isDraftVisible(data.draft, data.sites),
   );
-  const partners = organizations.filter((org) => org.data.isPartner);
-  const visible = filterHomeOrganization(partners, siteConfig);
+  const withPage = organizations.filter((org) => hasOrganizationPage(org, siteConfig));
+  const visible = filterHomeOrganization(withPage, siteConfig);
   const visibleIds = new Set(visible.map((o) => o.id));
 
   // When the home organization's page is suppressed, still emit a route
@@ -33,7 +34,7 @@ export async function getStaticPaths() {
   // sites and legitimately links to `/organizations/<home-org>/`; without
   // this the link resolves on sites that show the page and 404s on the
   // one that suppresses it.
-  return partners.map((entry) => ({
+  return withPage.map((entry) => ({
     params: { slug: entry.id },
     props: { entry, redirectToRoot: !visibleIds.has(entry.id) },
   }));
@@ -96,7 +97,7 @@ const ogImage = `/og/organizations/${entry.id}.png`;
   title={meta.title}
   description={meta.description}
   ogImage={ogImage}
-  containerClassName="max-w-5xl"
+  fullWidth
 >
   <OrganizationDetail
     data={payload.data}

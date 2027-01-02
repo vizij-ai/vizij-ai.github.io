@@ -8,9 +8,11 @@ import sitemap from "@astrojs/sitemap";
 import icon from "astro-icon";
 import robotsTxt from "astro-robots-txt";
 import webmanifest from "astro-webmanifest";
+import type { AstroIntegration } from "astro";
 import { defineConfig, envField } from "astro/config";
 import type { PluginOption } from "vite";
 import { movedPages } from "./src/data/moved-pages";
+import { recordPages } from "./src/data/record-pages";
 import { siteConfig } from "./src/site.config";
 
 // Remark plugins
@@ -22,7 +24,8 @@ import { remarkReadingTime } from "./src/plugins/remark-reading-time";
 // Rehype plugins
 import rehypeExternalLinks from "rehype-external-links";
 import rehypeUnwrapImages from "rehype-unwrap-images";
-import { rehypeBasePathContent } from "@semio-community/ecosystem-site-core";
+import { rehypeBasePathContent, remarkEventTimes } from "@semio-community/ecosystem-site-core";
+import { PLAYGROUND_ROUTE } from "@semio-community/ecosystem-site-core/lab/playground";
 
 import {
   transformerMetaHighlight,
@@ -32,18 +35,35 @@ import rehypePrettyCode from "rehype-pretty-code";
 
 import tailwindcss from "@tailwindcss/vite";
 
+const playgroundRoute: AstroIntegration = {
+  name: "layout-playground",
+  hooks: {
+    "astro:config:setup": ({ injectRoute }) => {
+      injectRoute({ pattern: `/${PLAYGROUND_ROUTE}`, entrypoint: "./src/lab/playground.astro" });
+    },
+  },
+};
+
 // https://astro.build/config
 export default defineConfig({
   image: {
     domains: ["webmention.io"],
   },
   integrations: [
+    // A preview has its own base path. Adding the playground's route only
+    // then keeps the page, and the icon sets its script carries, out of
+    // the live build altogether.
+    ...(process.env.PR_PREVIEW_PATH ? [playgroundRoute] : []),
     icon(),
     react(),
     // Tailwind v4 is handled via Vite plugin below
     sitemap({
-      // Search engines should be offered the new addresses, not the old ones.
-      filter: (page) => !(new URL(page).pathname.replace(/^\/|\/$/g, "") in movedPages),
+      // Search engines should be offered the new addresses, not the old
+      // ones, and the original of a page that several sites have.
+      filter: (page) => {
+        const { pathname } = new URL(page);
+        return !(pathname.replace(/^\/|\/$/g, "") in movedPages || pathname in recordPages.preferred);
+      },
     }),
     mdx(),
     // Every path stays crawlable, pull request previews under /pr-preview/
@@ -97,6 +117,7 @@ export default defineConfig({
     processor: unified({
       remarkPlugins: [
         remarkGfm,
+        remarkEventTimes,
         remarkReadingTime,
         remarkDirective,
         remarkAdmonitions,

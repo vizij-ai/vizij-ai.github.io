@@ -57,13 +57,13 @@ const ogImage = `/og/press/${entry.id}.png`;
   title={meta.title}
   description={meta.description}
   ogImage={ogImage}
-  containerClassName="max-w-5xl"
+  fullWidth
 >
   {payload.isPublication ? (
     <PublicationDetail
       data={payload.data as PublicationDetailData}
       authors={payload.authors}
-      organizationLinks={payload.organizationLinks}
+      organizationCredits={payload.organizationCredits}
       fromResearch={payload.fromResearch}
       relatedHardware={payload.relatedHardware}
       relatedSoftware={payload.relatedSoftware}

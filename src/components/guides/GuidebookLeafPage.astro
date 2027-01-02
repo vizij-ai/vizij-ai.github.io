@@ -35,7 +35,7 @@ const nextLink = next ? { label: next.label, href: next.href, description: next.
 
 <div class="space-y-8 pt-4">
 	<!-- Top navigation -->
-	<nav class="flex items-center justify-between text-sm">
+	<nav class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm">
 		<a
 			href={resolveSitePath(hubHref)}
 			class="inline-flex items-center gap-1.5 text-color-500 transition-colors hover:text-accent-two"
@@ -43,7 +43,7 @@ const nextLink = next ? { label: next.label, href: next.href, description: next.
 			<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle opacity="0.5" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5" /><path d="M13.5 9L10.5 12L13.5 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
 			Back to {hubLabel}
 		</a>
-		<div class="flex items-center gap-4">
+		<div class="flex flex-wrap items-center gap-x-4 gap-y-2">
 			{prevLink && (
 				<a
 					href={resolveSitePath(prevLink.href)}
@@ -68,7 +68,7 @@ const nextLink = next ? { label: next.label, href: next.href, description: next.
 	<!-- Header -->
 	<header class="space-y-4">
 		<h1 class="text-3xl font-bold text-foreground sm:text-4xl">{title}</h1>
-		<p class="max-w-3xl text-base leading-relaxed text-color-500">{summary}</p>
+		<p class="text-base leading-relaxed text-color-500">{summary}</p>
 		{outcome ? (
 			<div class="rounded-lg border border-accent-two/25 bg-special-lighter p-5">
 				<p class="text-xs font-semibold uppercase tracking-widest text-accent-two">Reader outcome</p>
@@ -81,13 +81,20 @@ const nextLink = next ? { label: next.label, href: next.href, description: next.
 	{(prerequisites.length > 0 || successCheck.length > 0) && (
 		<div class="grid gap-4 sm:grid-cols-2">
 			{prerequisites.length > 0 && (
-				<div class="rounded-lg border border-accent-base/15 bg-special-lighter p-5">
+				<div class="min-w-0 rounded-lg border border-accent-base/15 bg-special-lighter p-5">
 					<p class="text-xs font-semibold uppercase tracking-widest text-accent-two">What you need</p>
 					<ul class="mt-3 space-y-2 text-sm leading-6 text-color-500">
 						{prerequisites.map((item) => (
 							<li class="flex gap-2">
 								<span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent-two" />
-								<span>{item}</span>
+								{typeof item === "string" ? (
+									<span>{item}</span>
+								) : (
+									<div class="min-w-0 flex-1">
+										{item.text}
+										<pre tabindex="0" class="mt-2 overflow-x-auto rounded-md border border-accent-base/10 bg-special px-3 py-2 text-xs leading-5 text-accent-base"><code>{item.code}</code></pre>
+									</div>
+								)}
 							</li>
 						))}
 					</ul>
@@ -125,7 +132,7 @@ const nextLink = next ? { label: next.label, href: next.href, description: next.
 	)}
 
 	<!-- Content area with sidebar -->
-	<div class="grid gap-8 lg:grid-cols-[minmax(0,0.25fr)_minmax(0,0.75fr)]">
+	<div class="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,0.25fr)_minmax(0,0.75fr)]">
 		<aside class="space-y-4 lg:sticky lg:top-24 lg:self-start">
 			{headings.length > 0 && (
 				<div class="rounded-lg border border-accent-base/15 bg-special-lighter p-4">

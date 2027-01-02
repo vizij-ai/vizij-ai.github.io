@@ -24,7 +24,8 @@ outcome: After this page, you should be able to run the maintained richer
   explain how an external service loop becomes visible face behavior through a
   tool bridge instead of bypassing the Vizij runtime.
 prerequisites:
-  - "Use the vizij-web workspace root:"
+  - text: "Use the vizij-web workspace root:"
+    code: cd path/to/vizij-web
 successCheck:
   - tutorial-agent-face runs locally
   - you can explain the difference between runtime readiness and session

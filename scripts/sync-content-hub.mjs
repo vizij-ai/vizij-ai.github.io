@@ -4,9 +4,11 @@ import fs from "node:fs";
 import path from "node:path";
 import YAML from "yaml";
 import {
-	validateContentGraph,
-	splitReferenceFindings,
 	formatReferenceErrors,
+	recordPages,
+	splitReferenceFindings,
+	validateContentGraph,
+	withPagesElsewhere,
 } from "@semio-community/ecosystem-content-schema";
 
 const root = process.cwd();
@@ -22,6 +24,8 @@ const hubRoot = resolveHubContentRoot();
 const siteRoot = path.join(root, "src/content");
 const collectionKeys = ["organizations", "events", "people", "software", "hardware", "research", "press", "awards"];
 const siteKey = "vizij";
+/** The organization whose partners have pages; the same as `homeOrganizationId` in `src/site.config.ts`. */
+const homeOrganizationId = "semio-community";
 
 function toRepoPath(assetPath) {
 	// `@/…` is the Astro/tsconfig alias for `src/…`; resolve it so the
@@ -106,6 +110,22 @@ if (!hubRoot) {
 	process.exit(1);
 }
 
+// Every site's records, because where a link to another site's page leads
+// depends on records this site leaves out.
+const hubEntries = Object.fromEntries(
+	collectionKeys.map((collectionKey) => {
+		const directory = path.join(hubRoot, collectionKey);
+		return [
+			collectionKey,
+			getContentFiles(directory).map((fileName) => ({
+				id: fileName.replace(/\.(md|mdx)$/, ""),
+				data: parseFrontmatter(fs.readFileSync(path.join(directory, fileName), "utf8")).data,
+			})),
+		];
+	}),
+);
+const pages = recordPages(hubEntries, siteKey, { homeOrganizationId });
+
 for (const collectionKey of collectionKeys) {
 	const sourceDir = path.join(hubRoot, collectionKey);
 	const targetDir = path.join(siteRoot, collectionKey);
@@ -135,8 +155,16 @@ for (const collectionKey of collectionKeys) {
 
 		mergedData.sites = undefined;
 		mergedData.overrides = undefined;
+		// A person's profile for another site stays in the hub, so its
+		// highlights and tags never reach this site's build.
+		const ownProfile =
+			mergedData.siteProfiles && typeof mergedData.siteProfiles === "object"
+				? mergedData.siteProfiles[siteKey]
+				: undefined;
+		mergedData.siteProfiles = ownProfile ? { [siteKey]: ownProfile } : undefined;
 
-		fs.writeFileSync(targetPath, stringifyFrontmatter(mergedData, body), "utf8");
+		const entry = withPagesElsewhere({ data: mergedData, body }, pages.elsewhere);
+		fs.writeFileSync(targetPath, stringifyFrontmatter(entry.data, entry.body), "utf8");
 		importedFiles.add(fileName);
 		importedCount += 1;
 
@@ -152,6 +180,9 @@ for (const collectionKey of collectionKeys) {
 		fs.unlinkSync(path.join(targetDir, existingName));
 	}
 }
+
+// The site reads these for its redirects, its page heads and its sitemap.
+fs.writeFileSync(path.join(siteRoot, "record-pages.json"), `${JSON.stringify(pages, null, "\t")}\n`, "utf8");
 
 console.log(
 	`Synced ${importedCount} entries for site '${siteKey}' across collections: ${collectionKeys.join(", ")} (${skippedCount} skipped).`,

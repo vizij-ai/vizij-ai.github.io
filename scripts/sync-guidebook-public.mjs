@@ -133,7 +133,11 @@ function extractListItems(section) {
 	}
 
 	const paragraph = extractFirstParagraph(section);
-	return paragraph ? [paragraph] : [];
+	if (!paragraph) return [];
+
+	// "Run this from the root:" says nothing without the command under it.
+	const code = section.match(/^[^\n]*:\n+```[^\n]*\n([\s\S]*?)\n```/)?.[1];
+	return [code ? { text: paragraph, code } : paragraph];
 }
 
 function sectionBody(markdown, heading) {
@@ -470,10 +474,10 @@ function parseSourceDocument(relativePath) {
 			? "Guidebook"
 			: titleCase(path.posix.dirname(relativePath).split("/")[0] || "Guidebook");
 	const outcome = extractFirstParagraph(sectionBody(rawBody, "Reader Outcome"));
-	const prerequisites = [
-		...extractListItems(sectionBody(rawBody, "What You Need")),
-		...extractListItems(sectionBody(rawBody, "Starting State")),
-	];
+	// In the page's own order, so its commands can be followed from the top.
+	const prerequisites = ["What You Need", "Starting State"]
+		.sort((a, b) => rawBody.indexOf(`## ${a}`) - rawBody.indexOf(`## ${b}`))
+		.flatMap((heading) => extractListItems(sectionBody(rawBody, heading)));
 	const successCheck = extractListItems(sectionBody(rawBody, "Success Check"));
 	const summary = outcome || extractFirstParagraph(sectionBody(rawBody, "Module Notes")) || title;
 

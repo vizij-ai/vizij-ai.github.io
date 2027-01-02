@@ -24,7 +24,10 @@ outcome: After this page, you should be able to open a maintained preset face in
   vizij-authoring, make one small visible change to the loaded face, and explain
   why that already counts as real customization work.
 prerequisites:
-  - "Use the vizij-web workspace root:"
+  - text: "Use the vizij-web workspace root:"
+    code: |-
+      cd path/to/vizij-web
+      pnpm run dev:vizij-authoring
 successCheck:
   - vizij-authoring loads a maintained preset face
   - you select a facial element and see its properties in the inspector

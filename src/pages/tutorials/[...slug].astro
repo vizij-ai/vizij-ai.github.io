@@ -40,7 +40,6 @@ const { entry, redirect } = Astro.props as {
 			title={`Vizij Tutorial: ${entry!.data.title}`}
 			description={entry!.data.summary}
 			ogImage="/og/home.png"
-			containerClassName="max-w-6xl"
 		>
 			<GuidebookLeafPage entry={entry!}>
 				{entry!.data.labId ? (
