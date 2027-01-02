@@ -281,7 +281,7 @@ function InputStager({ inputs, disabled, onStage, constraintsCount, unstyled }: 
 						Search any path on the face and set exact values for transforms, colors, or blend
 						parameters.
 					</p>
-					<p className="mt-2 text-xs text-color-500/90 dark:text-[#b9b0a4]">
+					<p className="mt-2 text-xs text-color-500 dark:text-[#b9b0a4]">
 						Authored ranges resolved for {constraintsCount.resolved} of {constraintsCount.total}{" "}
 						inputs.
 					</p>
